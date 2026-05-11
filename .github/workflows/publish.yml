@@ -1,0 +1,38 @@
+name: publish
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute short SHA
+        id: vars
+        run: echo "sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Create git tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag ${{ steps.vars.outputs.sha }}
+          git push origin ${{ steps.vars.outputs.sha }}
+
+      - name: Log in to Scaleway registry
+        run: echo "${{ secrets.SCW_SECRET_KEY }}" | docker login rg.fr-par.scw.cloud -u nologin --password-stdin
+
+      - name: Build Docker image
+        run: docker build -t bso-slib-ruby-simple-tests:latest .
+
+      - name: Tag and push to Scaleway
+        run: |
+          docker tag bso-slib-ruby-simple-tests:latest rg.fr-par.scw.cloud/bso-dev/bso-slib-ruby-simple-tests:latest
+          docker tag bso-slib-ruby-simple-tests:latest rg.fr-par.scw.cloud/bso-dev/bso-slib-ruby-simple-tests:${{ steps.vars.outputs.sha }}
+          docker push rg.fr-par.scw.cloud/bso-dev/bso-slib-ruby-simple-tests:latest
+          docker push rg.fr-par.scw.cloud/bso-dev/bso-slib-ruby-simple-tests:${{ steps.vars.outputs.sha }}

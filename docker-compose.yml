@@ -1,0 +1,15 @@
+services:
+  slib:
+    build: .
+    environment:
+      SLIB_ADDRESS:          ${SLIB_ADDRESS:-https://uat264.slib.network}
+      SLIB_PORT:             ${SLIB_PORT:-443}
+      SLIB_CLIENT_ID:        ${SLIB_CLIENT_ID:-sas-api}
+      SLIB_USER_ID:          ${SLIB_USER_ID:-O_RCTA264}
+      SLIB_PRIVATE_KEY_PATH: /keys/private_key.pem
+      SLIB_TOKEN_PATH:       ${SLIB_TOKEN_PATH:-/token}
+      SLIB_TOKEN_VALIDITY:   ${SLIB_TOKEN_VALIDITY:-3600}
+      SLIB_DEBUG:            ${SLIB_DEBUG:-false}
+      DEMO_MNEMONIC:         ${DEMO_MNEMONIC:-RCTA264}
+    volumes:
+      - ${PRIVATE_KEY_HOST_PATH:-./keys}:/keys:ro
